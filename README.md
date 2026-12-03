@@ -61,8 +61,8 @@ python experiments/run_all.py            # unit tests + steps 01..06, writes out
 Each step can also be run on its own (`python experiments/0X_name.py --help`), in the order 01 → 06.
 The complete ETTh1 and SILSO source snapshots are bundled in `data/snapshots/`; step 01 verifies their SHA-256 hashes. The default pipeline requires no data download.
 
-For the recorded environment (Python 3.14.2), install `requirements-reproduce.txt` instead of the general
-requirements. It pins the six direct dependencies; `outputs/run_manifest.json` records the actual runtime.
+`requirements.txt` contains the five runtime dependencies plus pytest for the required tests.
+`outputs/run_manifest.json` records the exact package versions and Python version of the verified run.
 To run into a separate directory in PowerShell, set `$env:OMAR_OUTPUTS = 'outputs_fresh'` before running
 the pipeline. Remove that variable afterward with `Remove-Item Env:OMAR_OUTPUTS`. A fresh directory has
 no caches. Resuming with `--from` assumes earlier steps were generated from the same source and settings;
