@@ -1,11 +1,11 @@
-"""Step 01 - data: download the real series and describe every dataset.
+"""Step 01 - data: verify the real-data snapshots and describe every dataset.
 
 Outputs -> outputs/01_data/
   tables/datasets.{csv,md}          sizes, warm-up, tuning / evaluation windows, regimes
-  figures/synthetic_overview.png    regime-switching VAR streams (seed 0), shaded by true order
-  figures/drift_overview.png        drifting AR(1) of [1, Ex. 4] and its true coefficient
-  figures/etth1_overview.png        the 7 ETTh1 channels with the 20 % / 80 % split
-  figures/sunspots_overview.png     monthly sunspots, raw and causally standardized
+  figures/synthetic_overview.pdf    regime-switching VAR streams (seed 0), shaded by true order
+  figures/drift_overview.pdf        drifting AR(1) of [1, Ex. 4] and its true coefficient
+  figures/etth1_overview.pdf        the 7 ETTh1 channels with the 20 % / 80 % split
+  figures/sunspots_overview.pdf     monthly sunspots, raw and causally standardized
 """
 import _bootstrap  # noqa: F401
 

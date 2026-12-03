@@ -12,16 +12,15 @@
     "pytest": "9.2.0"
   },
   "source_sha256": {
-    "experiments/01_prepare_data.py": "2cfaf0a1fb7034bd949a63d2001ba52da06ef4a09c7a18a8142fa5f4bf9e409e",
+    "experiments/01_prepare_data.py": "69f3af15d2dfb5c7cac7fe81be037fa50daf21920f8639bf5ab2ec3fd3616cb1",
     "experiments/02_check_experts.py": "1ebe38e14f2e2c6aaca387b0c137c5c8217f2a2f17cd2b251ced0b14ebb3e9d2",
-    "experiments/03_tune.py": "6bd4744a4a4b907f03fd5cba5161105e80031c28ff7fab41da04ee08b9e21412",
+    "experiments/03_tune.py": "eb08c176540b4039eed65319777e6716d7d5ae7196f39d8ad7dea8e70f2fc0f1",
     "experiments/04_sanity.py": "9c7f16a884afa13cca9d2031e5af233b1647a05f71ea98954f6b0cc987fa8554",
-    "experiments/05_main.py": "67a4f2d5f46d0f33850a7df58ce4500ea7e45d77b74d3c8aa498321ed7b2bb50",
+    "experiments/05_main.py": "11831354f175b2d8b17e7bb58c3e1e32081000a040812b9f7ed1f2aa4b6cde7a",
     "experiments/06_ablation.py": "6b3ca92e918f136024277278f198f016ccc85fad8a1fdd3f769f1feda355e1cd",
     "experiments/07_validate.py": "d254db317dc46b80cea6812965ecf2c6ce8aca7dd4d1b2c97231e58f0460552f",
     "experiments/_bootstrap.py": "cfa60d07de9019ba8418b3a3c1313c36abfd1107a991aa60592386a7a441d909",
-    "experiments/package_submission.py": "b25eb081bc0afefb9694975c33a29a3e1ac38a7234409462e068f30ca2984ea8",
-    "experiments/run_all.py": "87774299e1c599a31b192e28d571a1ae21b01d61531a1c19b909c2ae66bf9240",
+    "experiments/run_all.py": "8b062460302a9a454248099791bcfaada250d29b765836ca52fb49827bf25203",
     "omar/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "omar/analysis.py": "3691840349c84745967c0512f9dad56b365637de04d6833502099818c934fb3c",
     "omar/combiners/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -30,10 +29,10 @@
     "omar/combiners/fixed_share.py": "1e418d9b58102e9606d098075d91188cbb90db1e84be96376547c2a227bf63a2",
     "omar/combiners/learned_share.py": "52b9e0482de61deee3c6f605a2051d9e612aba67978baef02a9c3704a4a5a3da",
     "omar/combiners/neural_gate.py": "148b50ca6d17d7c9cd535f2df7e284bcb387c4b3f95ad49bada4e28f47775306",
-    "omar/config.py": "2a4a079d81f526fc54145227dd0c5d722f571e36ec829cc8e0716edc9b865f89",
+    "omar/config.py": "19cd2cea506d26f609d662d19fd5d039797dd7676a56d2db5b7e902f04db2ed7",
     "omar/data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "omar/data/datasets.py": "293226b3e9d59718918dc0ba9c9cbd80f6fcc573b4386de227ab873a9b43b13c",
-    "omar/data/real.py": "a9cb2718d481abeed76cd8c71a0170c13883e47011d1c02b05d0e2cfc33c4800",
+    "omar/data/real.py": "8aed5c5be632aab21a4c15dee9d33b132051795a43d1dd772b1d2cb68f098554",
     "omar/data/standardize.py": "cb81dfbc4e553b2807d1320bb433c8f244a8fae670c0b8a1b456338acb594a94",
     "omar/data/synthetic.py": "32082dbc38689e675be143c0d8a699a5113dcfbd2a8e376a5a47d5b71ec62871",
     "omar/experts/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -42,9 +41,9 @@
     "omar/experts/simple_experts.py": "dae9a15c93c5569de02dad150de09babea0baf637b2626e7606d5b44d306277c",
     "omar/metrics.py": "3876d916f1225134f704c6d6294c11a541ba4727ef536d6a91656c53c160e9f0",
     "omar/pipeline.py": "bf280aeb9d5de813b86757d43813dd5075d1cea595b4eb2773bc78b87e6cf706",
-    "omar/plotting.py": "9b2b90de1ef4fbf1841c23cbfe737381b4b9244116f02175ca29ebca3752bdc3",
+    "omar/plotting.py": "e64fcf5ef5ae2e674dc43592cf5cc52295a73b81d9c33aba2baa2f23a7a76f59",
     "omar/reporting.py": "480f13576490425c3b0df0ccaaa35613be068a3300e0eabb67dc8f27a20142ef",
-    "omar/reproducibility.py": "eef6cb3bc95c2e8f8d7f444007158b0888af78ed01ffcd6170654eea1c11f0a1",
+    "omar/reproducibility.py": "032c8691b8b605bfcb0ce2eaf4d5969531bc7e814e250ba86c3e30e3d17b0ab5",
     "omar/stream.py": "8f1cffd2394c2cc7d7c28083170be49b8d0734b89543b932b7d38d998a71fc4e",
     "omar/tuning.py": "dc8307e5a4746e37c040737f79f726114196ac1a8ea716673a0cb19d87cec442",
     "tests/test_levinson.py": "aab2b72409f9aeb52b58573bb930fb35dd123d9779326067f5ffd3e217fe90e3",
@@ -123,5 +122,25 @@
     ],
     "finite_metrics": true,
     "unique_seed_observations": true
+  },
+  "maintenance": {
+    "numerical_run_commit": "901d5e0f1a564069d1c0ad4d963d5254bca7b996",
+    "note": "Source hashes reflect the artifact cleanup and PDF-only export. Numerical results, input snapshots and hyperparameters are unchanged from the recorded full run; that run source is available at numerical_run_commit.",
+    "validation": {
+      "main_rows": 297,
+      "ablation_rows": 1824,
+      "main_seeds": [
+        0,
+        1,
+        2
+      ],
+      "ablation_seeds": [
+        0,
+        1,
+        2
+      ],
+      "finite_metrics": true,
+      "unique_seed_observations": true
+    }
   }
 }

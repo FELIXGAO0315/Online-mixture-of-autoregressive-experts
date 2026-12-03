@@ -10,12 +10,12 @@ Outputs -> outputs/05_main/
   tables/main_real.{csv,md}
   tables/relative_to_best_expert.{csv,md}   cum. MSE relative to the best single expert (%)
   tables/readaptation.{csv,md}          gate re-adaptation time after regime switches
-  figures/gamma_<dataset>.png           gate weights over time vs the true order (seed 0)
-  figures/gamma_zoom_<dataset>.png      same, zoomed on the first regimes
-  figures/drift_tracking.png            drifting AR(1): coefficient tracking and gate weights
-  figures/error_curves_<group>.png      decayed running average of the loss (and its excess over the best expert)
-  figures/regret_curves_<group>.png     cumulative regret to the best fixed expert over time
-  figures/switch_response.png           loss aligned at regime switches (mean over switches and seeds)
+  figures/gamma_<dataset>.pdf           gate weights over time vs the true order (seed 0)
+  figures/gamma_zoom_<dataset>.pdf      same, zoomed on the first regimes
+  figures/drift_tracking.pdf            drifting AR(1): coefficient tracking and gate weights
+  figures/error_curves_<group>.pdf      decayed running average of the loss (and its excess over the best expert)
+  figures/regret_curves_<group>.pdf     cumulative regret to the best fixed expert over time
+  figures/switch_response.pdf           loss aligned at regime switches (mean over switches and seeds)
 """
 import _bootstrap  # noqa: F401
 

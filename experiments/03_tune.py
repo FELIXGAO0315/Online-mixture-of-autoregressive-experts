@@ -11,7 +11,7 @@ Outputs -> outputs/03_tuning/
   tables/alg1_grid.csv              stage A: Algorithm 1 tuning loss for every (lam, eta, alpha)
   tables/lambda_selection.{csv,md}  best Algorithm 1 tuning loss per lam
   tables/gate_grid.{csv,md}         stage B: tuning loss of every gate configuration
-  figures/alg1_grid_heatmaps.png    Algorithm 1 tuning loss over (eta, alpha) at the selected lam
+  figures/alg1_grid_heatmaps.pdf    Algorithm 1 tuning loss over (eta, alpha) at the selected lam
 """
 import _bootstrap  # noqa: F401
 

@@ -41,10 +41,9 @@ def validate_outputs(quick: bool = False) -> dict:
     # Every main table must have its accompanying plots, including all oracle references.
     for group in ("synthetic_n1", "synthetic_n3", "real"):
         for stem in ("error_curves", "regret_curves", "regret_to_segment"):
-            for ext in ("png", "pdf"):
-                path = config.OUT_MAIN / "figures" / f"{stem}_{group}.{ext}"
-                if not path.is_file() or path.stat().st_size == 0:
-                    raise ValueError(f"Missing figure: {path}")
+            path = config.OUT_MAIN / "figures" / f"{stem}_{group}.pdf"
+            if not path.is_file() or path.stat().st_size == 0:
+                raise ValueError(f"Missing figure: {path}")
     ensure_real_data()
     return dict(main_rows=len(main), ablation_rows=len(abl), main_seeds=list(config.SEEDS),
                 ablation_seeds=sorted(seeds), finite_metrics=True, unique_seed_observations=True)

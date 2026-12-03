@@ -1,4 +1,4 @@
-"""Shared figure style and plotting helpers (matplotlib, static PNG + PDF for the report).
+"""Shared figure style and plotting helpers (matplotlib, PDF figures for the report).
 
 Colors follow the *method*, never its rank, so every figure uses the same color for the same
 method. Experts AR(1)..AR(L) are ordered, so they get a sequential (light -> dark) blue ramp.
@@ -91,12 +91,10 @@ def style(name: str) -> tuple:
     return METHOD_STYLE.get(name, (MUTED, "-", name))
 
 
-def savefig(fig, path: Path, pdf: bool = True) -> None:
+def savefig(fig, path: Path) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path.with_suffix(".png"), dpi=200, bbox_inches="tight")
-    if pdf:
-        fig.savefig(path.with_suffix(".pdf"), bbox_inches="tight")
+    fig.savefig(path.with_suffix(".pdf"), bbox_inches="tight")
     plt.close(fig)
 
 

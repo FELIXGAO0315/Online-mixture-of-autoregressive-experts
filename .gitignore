@@ -8,5 +8,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.egg-info/
-# downloaded data (python experiments/01_prepare_data.py fetches it)
+# legacy duplicate downloads (the pipeline uses data/snapshots/)
 data/raw/

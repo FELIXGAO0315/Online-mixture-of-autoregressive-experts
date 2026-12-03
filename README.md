@@ -36,6 +36,11 @@ reproduces every table and figure** in [`outputs/`](outputs/).
 
 ## 1. Quick start
 
+The repository retains the core implementation, reproducible experiments and tests, pinned data,
+and report materials. Figures are kept only as PDFs; tables remain in CSV and Markdown, with a
+combined `outputs/SUMMARY.md`. Temporary caches/logs and duplicate downloads are not retained.
+The `--plots-only` command requires caches from a previous run; after cleanup, run step 05 normally.
+
 ```bash
 # Python >= 3.10 for the general dependencies; a CPU build of PyTorch is enough
 pip install -r requirements.txt          # numpy, scipy, pandas, matplotlib, torch, pytest
@@ -52,7 +57,6 @@ python experiments/run_all.py            # unit tests + steps 01..06, writes out
 | `python experiments/05_main.py --plots-only` | redraw main figures/tables from cached runs | ≈ 15 s |
 | `python -m pytest -q` | unit tests only | ≈ 10 s |
 | `python experiments/07_validate.py` | verify result coverage, finite metrics, required figures and data hashes | no retraining |
-| `python experiments/package_submission.py` | package code, data snapshots and report figures/tables into a ZIP | excludes caches, logs and virtual environments |
 
 Each step can also be run on its own (`python experiments/0X_name.py --help`), in the order 01 → 06.
 The complete ETTh1 and SILSO source snapshots are bundled in `data/snapshots/`; step 01 verifies their SHA-256 hashes. The default pipeline requires no data download.
@@ -108,7 +112,7 @@ individual experts, not a universal lower bound over convex mixtures.
 │   ├── config.py                 single source of truth: paths, protocol constants, datasets, tuning grids
 │   ├── data/
 │   │   ├── synthetic.py          regime-switching VAR, drifting AR(1), stable-coefficient sampler, exact autocovariances
-│   │   ├── real.py               download + loaders for ETTh1 and SILSO sunspots
+│   │   ├── real.py               snapshot verification + loaders for ETTh1 and SILSO sunspots
 │   │   ├── standardize.py        causal per-channel standardization (expanding / warm-up statistics)
 │   │   └── datasets.py           registry: dataset key + seed -> standardized stream, windows, segments, ground truth
 │   ├── experts/
@@ -142,9 +146,9 @@ individual experts, not a universal lower bound over convex mixtures.
 └── outputs/                      ALL results, one folder per step
     ├── SUMMARY.md                every key table in one file (auto-generated)
     ├── 01_data/  02_experts/  03_tuning/  04_sanity/  05_main/  06_ablation/
-    │     └── tables/*.csv + *.md,  figures/*.png + *.pdf
-    ├── logs/                     console log of every step (git-ignored)
-    └── cache/                    expert forecasts and per-run arrays (git-ignored, re-creatable)
+    │     └── tables/*.csv + *.md,  figures/*.pdf
+    ├── logs/                     temporary run logs (generated only when running experiments; git-ignored)
+    └── cache/                    temporary expert/run caches (generated only when running experiments; git-ignored)
 ```
 
 ---
@@ -216,7 +220,7 @@ $Y_m$ and $\log w$ detached.
 
 ## 7. Where every figure and table comes from
 
-All paths are relative to `outputs/`. Every table exists as `.csv` and `.md`, every figure as `.png` and `.pdf`.
+All paths are relative to `outputs/`. Every table exists as `.csv` and `.md`, every figure as `.pdf`.
 To regenerate one item, run its step (or `run_all.py --from <step>`). Step 05 can redraw from cached runs
 with `05_main.py --plots-only`; otherwise each experiment step recomputes its own results.
 

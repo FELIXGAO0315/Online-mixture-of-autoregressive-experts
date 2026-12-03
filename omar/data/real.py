@@ -1,9 +1,8 @@
-"""Real-data loaders (ETTh1, SILSO monthly sunspots) and the download helper."""
+"""Load and verify the pinned ETTh1 and SILSO monthly sunspot snapshots."""
 from __future__ import annotations
 
 import hashlib
 import json
-import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -12,30 +11,13 @@ import pandas as pd
 from .. import config
 
 
-def download(url: str, dest: Path, force: bool = False) -> Path:
-    """Download ``url`` to ``dest`` unless it already exists."""
-    dest = Path(dest)
-    if dest.exists() and not force:
-        return dest
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "omar-course-project/1.0"})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        dest.write_bytes(resp.read())
-    return dest
-
-
-def ensure_real_data(force: bool = False) -> None:
-    """Verify the bundled full-length snapshots. Never silently replace them with live data.
-
-    A download is only a fallback for an absent snapshot, and must match its recorded hash.
-    """
+def ensure_real_data() -> None:
+    """Verify the bundled full-length snapshots without downloading mutable live data."""
     manifest = json.loads((config.DATA_SNAPSHOTS / "manifest.json").read_text(encoding="utf-8"))
     for item in manifest["files"]:
         path = config.DATA_SNAPSHOTS / item["name"]
-        if force:
-            raise ValueError("Snapshots are pinned; update the snapshot and manifest explicitly, then rerun all experiments")
         if not path.exists():
-            download(item["source_url"], path)
+            raise FileNotFoundError(f"Missing pinned data snapshot: {path}. Restore data/snapshots/ from the repository.")
         if hashlib.sha256(path.read_bytes()).hexdigest() != item["sha256"]:
             raise ValueError(f"Data snapshot hash mismatch: {path}. Restore the bundled snapshot before reproducing results.")
 

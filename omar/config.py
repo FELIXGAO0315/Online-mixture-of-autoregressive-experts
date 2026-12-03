@@ -11,7 +11,6 @@ from pathlib import Path
 # paths
 # --------------------------------------------------------------------------------------
 ROOT = Path(__file__).resolve().parents[1]
-DATA_RAW = ROOT / "data" / "raw"
 DATA_SNAPSHOTS = ROOT / "data" / "snapshots"
 # results folder; `run_all.py --quick` redirects it to outputs_quick/ so a smoke test never overwrites results
 OUTPUTS = Path(os.environ.get("OMAR_OUTPUTS", ROOT / "outputs"))
@@ -24,8 +23,6 @@ OUT_SANITY = OUTPUTS / "04_sanity"
 OUT_MAIN = OUTPUTS / "05_main"
 OUT_ABLATION = OUTPUTS / "06_ablation"
 
-ETTH1_URL = "https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh1.csv"
-SUNSPOT_URL = "https://www.sidc.be/SILSO/DATA/SN_m_tot_V2.0.csv"
 ETTH1_FILE = DATA_SNAPSHOTS / "ETTh1.csv"
 SUNSPOT_FILE = DATA_SNAPSHOTS / "SN_m_tot_V2.0.csv"
 
