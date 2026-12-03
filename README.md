@@ -106,7 +106,7 @@ individual experts, not a universal lower bound over convex mixtures.
 ```
 .
 ├── README.md                     this file
-├── requirements.txt, pyproject.toml
+├── requirements.txt              dependencies for experiments and tests
 ├── docs/method_notes.md          derivations of every component (for the report's method section)
 ├── omar/                         the library: every algorithm lives here
 │   ├── config.py                 single source of truth: paths, protocol constants, datasets, tuning grids
