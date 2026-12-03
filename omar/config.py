@@ -34,7 +34,6 @@ K_DEFAULT = 5  # error window of the gate
 WARMUP_FACTOR = 5  # T0 = 5 L
 SEEDS = (0, 1, 2)  # evaluation seeds (gate init + synthetic data generation)
 TUNE_SEED = 1000  # synthetic tuning stream (never used for evaluation)
-DECAY_BETA = 0.99  # decayed running average of the loss
 REAL_TUNE_FRACTION = 0.2  # real data: tune on the first 20 %, report on the last 80 %
 REAL_BLOCK = 500  # real data: segment oracle = best expert per block of 500 steps
 

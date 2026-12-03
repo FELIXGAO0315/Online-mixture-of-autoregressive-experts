@@ -53,7 +53,7 @@ def run_path(key: str, seed: int):
 
 
 def main_job(key: str, seed: int, hp: dict) -> dict:
-    keep = ("proposed", "alg1", "fpe", "alg1_learned")
+    keep = ("proposed", "alg1", "fpe")
     out = run_job(key, seed, ALL_ONLINE_METHODS, hp, keep_gamma=keep, tag="main")
     save_run(run_path(key, seed), out)
     rec = []

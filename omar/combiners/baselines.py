@@ -43,8 +43,6 @@ def run_fpe(stream: ExpertStream, start: int, end: int, name: str = "fpe") -> Ru
     g = np.zeros((end - start, stream.M))
     g[np.arange(end - start), choice] = 1.0
     res.gamma[start:end] = g
-    res.extra["order"] = np.full(stream.N, np.nan)
-    res.extra["order"][start:end] = choice + 1
     return res
 
 

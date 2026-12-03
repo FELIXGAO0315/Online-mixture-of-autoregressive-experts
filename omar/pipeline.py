@@ -117,7 +117,6 @@ def get_stream(key: str, seed: int, L: int = config.L_DEFAULT, lam: float = 0.99
             arr = {k: d[k] for k in d.files if k != "fingerprint"}
     else:
         arr = run_expert_bank(ds.X, L, lam, eps, config.LD_TOL)
-        arr = {k: arr[k] for k in ("Y", "logdet", "valid", "refl", "coef1")}
         if use_cache:
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_name(path.stem + f".tmp{os.getpid()}.npz")
@@ -161,7 +160,7 @@ def run_job(key: str, seed: int, methods: list, hp: dict, L: int = config.L_DEFA
     lam = hp["lam"] if lam is None else lam
     ds, st = get_stream(key, seed, L, lam, extras, eval_start=eval_start)
     start, end = ds.eval_start, ds.eval_end
-    losses, gammas, extra = {}, {}, {}
+    losses, gammas = {}, {}
     for name in methods:
         base = name.split("@")[0]
         h = {**hp, **(method_hp or {}).get(name, {})}
@@ -170,8 +169,6 @@ def run_job(key: str, seed: int, methods: list, hp: dict, L: int = config.L_DEFA
         losses[name] = res.loss
         if name in keep_gamma:
             gammas[name] = res.gamma
-        for k, v in res.extra.items():
-            extra[f"{name}:{k}"] = v
     refs = reference_losses(st.E, ds.segments, start, end)
     rows = []
     common = dict(dataset=key, seed=seed, tag=tag, L=L, lam=lam, M=st.M)
@@ -181,15 +178,14 @@ def run_job(key: str, seed: int, methods: list, hp: dict, L: int = config.L_DEFA
         rows.append(dict(common, method=name, **evaluate(refs[name], st.E, ds.segments, start, end)))
     for name in REFERENCES:
         losses[name] = refs[name]
-    return dict(rows=rows, loss=losses, gamma=gammas, extra=extra, best_index=refs["_best_index"],
+    return dict(rows=rows, loss=losses, gamma=gammas, best_index=refs["_best_index"],
                 expert_names=st.names, seconds=time.time() - t0)
 
 
 def save_run(path: Path, out: dict) -> None:
-    """Persist the per-step arrays of a ``run_job`` result (losses, kept weights, extras)."""
+    """Persist the losses, kept weights and expert labels needed to redraw figures."""
     arrays = {f"loss__{k}": v for k, v in out["loss"].items()}
     arrays.update({f"gamma__{k}": v for k, v in out["gamma"].items()})
-    arrays.update({f"extra__{k.replace(':', '__')}": v for k, v in out["extra"].items()})
     arrays["best_index"] = np.array(out["best_index"])
     arrays["expert_names"] = np.array(out["expert_names"])
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -197,15 +193,13 @@ def save_run(path: Path, out: dict) -> None:
 
 
 def load_run(path: Path) -> dict:
-    out = dict(loss={}, gamma={}, extra={})
+    out = dict(loss={}, gamma={})
     with np.load(path) as d:
         for k in d.files:
             if k.startswith("loss__"):
                 out["loss"][k[6:]] = d[k]
             elif k.startswith("gamma__"):
                 out["gamma"][k[7:]] = d[k]
-            elif k.startswith("extra__"):
-                out["extra"][k[7:]] = d[k]
         out["best_index"] = int(d["best_index"])
         out["expert_names"] = [str(s) for s in d["expert_names"]]
     return out

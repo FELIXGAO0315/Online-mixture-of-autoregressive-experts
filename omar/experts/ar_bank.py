@@ -27,12 +27,10 @@ class ARExpertBank:
         self.R = np.zeros((L + 1, n, n))
         self.hist = np.zeros((L + 1, n))  # hist[k] = x_{t-k}, t = most recent observation
         self.coefs = np.zeros((L, L, n, n))
-        self.sigma = np.tile(np.eye(n), (L, 1, 1))
         self.logdet = np.zeros(L)
         self.has_fit = np.zeros(L, dtype=bool)
         self.t = 0
         self.valid = 0
-        self.refl = np.full(L, np.nan)
 
     def predict(self) -> np.ndarray:
         """(L, n) forecasts of the next observation, one per expert order."""
@@ -49,17 +47,15 @@ class ARExpertBank:
         Rc[0] = Rc[0] + self.eps * np.trace(Rc[0]) / self.n * np.eye(self.n)
         res = whittle_levinson(Rc, self.L, self.tol)
         v = res.valid
-        self.valid, self.refl = v, res.refl
+        self.valid = v
         if v > 0:
             self.coefs[:v] = res.coefs[:v]
-            self.sigma[:v] = res.sigma[:v]
             self.logdet[:v] = np.linalg.slogdet(res.sigma[:v])[1]
             self.has_fit[:v] = True
             fresh = ~self.has_fit[v:]
             if fresh.any():  # never-fitted higher orders fall back to the highest valid order
                 idx = np.flatnonzero(fresh) + v
                 self.coefs[idx] = res.coefs[v - 1]
-                self.sigma[idx] = res.sigma[v - 1]
                 self.logdet[idx] = self.logdet[v - 1]
 
 
@@ -71,7 +67,6 @@ def run_expert_bank(X: np.ndarray, L: int = 8, lam: float = 0.99, eps: float = 1
       Y      (N, L, n): Y[m, p-1] = forecast of X[m] by AR(p), computed from X[:m] only;
       logdet (N, L):    log det Sigma_p of the fit that produced Y[m];
       valid  (N,):      largest valid order of that fit;
-      refl   (N, L):    normalized reflection norms of that fit (stability diagnostic);
       coef1  (N, n, n): AR(1) coefficient used for Y[m];
       coefs_p (N, p, n, n) for every p in ``record_orders``.
     """
@@ -81,19 +76,17 @@ def run_expert_bank(X: np.ndarray, L: int = 8, lam: float = 0.99, eps: float = 1
     Y = np.zeros((N, L, n))
     logdet = np.zeros((N, L))
     valid = np.zeros(N, dtype=int)
-    refl = np.full((N, L), np.nan)
     coef1 = np.zeros((N, n, n))
     traces = {p: np.zeros((N, p, n, n)) for p in record_orders}
     for m in range(N):
         Y[m] = bank.predict()
         logdet[m] = bank.logdet
         valid[m] = bank.valid
-        refl[m] = bank.refl
         coef1[m] = bank.coefs[0, 0]
         for p, tr in traces.items():
             tr[m] = bank.coefs[p - 1, :p]
         bank.update(X[m])
-    out = dict(Y=Y, logdet=logdet, valid=valid, refl=refl, coef1=coef1)
+    out = dict(Y=Y, logdet=logdet, valid=valid, coef1=coef1)
     for p, tr in traces.items():
         out[f"coefs_{p}"] = tr
     return out

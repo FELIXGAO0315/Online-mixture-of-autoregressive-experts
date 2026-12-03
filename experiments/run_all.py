@@ -14,11 +14,8 @@ import sys
 import time
 from pathlib import Path
 
-if "--quick" in sys.argv:  # must happen before omar.config is imported (here and in every child process)
-    os.environ.setdefault("OMAR_OUTPUTS", str(Path(__file__).resolve().parents[1] / "outputs_quick"))
-
-from omar import config  # noqa: E402
-from omar.reproducibility import validate_outputs, write_manifest  # noqa: E402
+from omar import config
+from omar.reproducibility import validate_outputs, write_manifest
 
 HERE = Path(__file__).resolve().parent
 STEPS = [

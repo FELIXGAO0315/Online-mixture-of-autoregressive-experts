@@ -28,8 +28,6 @@ def run_learned_share(stream: ExpertStream, start: int, end: int, eta0: float, a
     b1, b2, eps_adam = 0.9, 0.999, 1e-8
     logw = np.full(M, -np.log(M))
     D = np.zeros((M, 2))
-    eta_tr = np.full(stream.N, np.nan)
-    alpha_tr = np.full(stream.N, np.nan)
     grad_tr = np.full((stream.N, 2), np.nan)  # d loss_m / d(a, b), for the gradient unit test
     Y, X, E = stream.Y, stream.X, stream.E
     t = 0
@@ -48,7 +46,6 @@ def run_learned_share(stream: ExpertStream, start: int, end: int, eta0: float, a
         theta = np.clip(theta, [-10.0, -12.0], [5.0, 0.0])
         eta = np.exp(theta[0])
         alpha = 1.0 / (1.0 + np.exp(-theta[1]))
-        eta_tr[m], alpha_tr[m] = eta, alpha
         # weight update + sensitivity propagation
         e = E[m]
         s = logw - eta * e
@@ -61,7 +58,5 @@ def run_learned_share(stream: ExpertStream, start: int, end: int, eta0: float, a
         D = (1.0 - alpha) * dP
         D[:, 1] += alpha * (1.0 - alpha) * (1.0 / M - p)
         logw = np.log(w_new)
-    res.extra["eta"] = eta_tr
-    res.extra["alpha"] = alpha_tr
     res.extra["grad"] = grad_tr
     return res
