@@ -86,6 +86,8 @@ def main():
     save_table(df, OUT / "tables" / "a_frozen_residual_equals_alg1",
                "(a) Residual frozen at zero vs Algorithm 1 (seed 0, all steps after warm-up)")
     log("(a) frozen residual == Algorithm 1:\n" + df.to_string(index=False))
+    if not df["pass"].all():
+        raise RuntimeError("Frozen residual failed to reproduce Algorithm 1; see sanity table (a)")
 
     # (b)
     jobs = [dict(key=k, seed=s, hp=hps[k]) for k in config.STATIONARY_KEYS for s in config.SEEDS]
@@ -103,6 +105,8 @@ def main():
                "(b) Stationary AR(4) data: mixture vs best single expert vs FPE (mean ± std over 3 seeds)",
                note="Criterion: mean relative difference to the best expert in hindsight below 1 %.")
     log("(b) stationary case:\n" + tab.to_string(index=False))
+    if not tab.within_1pct_of_best.all():
+        raise RuntimeError("Stationary sanity check failed; see sanity table (b)")
 
     # (c)
     keys = ["syn_n3_T500", "etth1"]
@@ -112,6 +116,8 @@ def main():
                "(c) No look-ahead: the raw series is perturbed from m* on; everything used up to m* must be identical",
                note="max_abs_diff_before = max |difference| of expert forecasts / weights up to m* and losses before m*.")
     log("(c) no look-ahead:\n" + tab.to_string(index=False))
+    if not tab["pass"].all():
+        raise RuntimeError("Causality check failed; see sanity table (c)")
     log(f"done -> {OUT}")
 
 

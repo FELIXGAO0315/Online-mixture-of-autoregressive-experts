@@ -114,7 +114,7 @@ def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     log = Logger(config.OUTPUTS / "logs" / "01_prepare_data.log")
     setup_style()
-    log("downloading real data (skipped if present) ...")
+    log("verifying pinned, full-length real-data snapshots ...")
     ensure_real_data()
     tab = dataset_table()
     save_table(tab, OUT / "tables" / "datasets", "Datasets and evaluation windows")

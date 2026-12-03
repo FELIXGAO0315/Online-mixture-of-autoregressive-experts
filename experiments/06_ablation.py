@@ -69,9 +69,17 @@ def abl_job(ablation: str, setting: str, key: str, seed: int, hp: dict, methods:
 # --------------------------------------------------------------------------------------
 def with_rel_to_alg1(df: pd.DataFrame) -> pd.DataFrame:
     """Add rel_vs_alg1_pct: cum. MSE relative to Algorithm 1 (no alias) of the same dataset/seed/job setting."""
-    ref = df[(df.method == "alg1") & (df.setting == df.job_setting)][["dataset", "seed", "job_setting", "cum_mse"]]
+    keys = ["ablation", "dataset", "seed", "job_setting"]
+    ref = df[(df.method == "alg1") & (df.setting == df.job_setting)][keys + ["cum_mse"]]
+    # Several lr/wd jobs share the same deterministic baseline. Collapse identical copies,
+    # but fail if a supposedly shared baseline differs. Never duplicate seed observations.
+    if (ref.groupby(keys, dropna=False).cum_mse.nunique() != 1).any():
+        raise ValueError("Conflicting Algorithm 1 baselines for the same ablation setting")
+    ref = ref.drop_duplicates(keys)
     ref = ref.rename(columns={"cum_mse": "alg1_cum_mse"})
-    d = df.merge(ref, on=["dataset", "seed", "job_setting"], how="left")
+    d = df.merge(ref, on=keys, how="left", validate="many_to_one")
+    if d.alg1_cum_mse.isna().any():
+        raise ValueError("Missing Algorithm 1 baseline for an ablation setting")
     d["rel_vs_alg1_pct"] = 100 * (d.cum_mse / d.alg1_cum_mse - 1)
     return d
 
@@ -195,7 +203,7 @@ def characterization(main: pd.DataFrame, log) -> None:
                "(d) When does the learned mixture beat the best single expert?",
                note="switching_potential = 1 - (segment oracle / best fixed expert): how much a method that tracks the "
                     "best expert per segment could gain. *_vs_best = cum. MSE relative to the best single expert (%). "
-                    "winner = lowest mean cum. MSE among the causal methods and the best expert in hindsight.")
+                    "winner = lowest mean cum. MSE among proposed, Algorithm 1, FPE, RLS and the best expert in hindsight.")
     log("(d) characterization:\n" + tab.to_string(index=False))
 
     fig, ax = plt.subplots(figsize=(6.5, 4.5))
@@ -238,8 +246,9 @@ def ladder_table(main: pd.DataFrame, log) -> None:
     tab = pd.DataFrame(rows)
     save_table(tab, OUT / "tables" / "b_learning_ladder",
                "(b) Learning ladder: cum. MSE (mean ± std over seeds) and what each step buys (%; negative = better)",
-               note="The std column shows the cost in variance across seeds: Hedge, Algorithm 1 and FPE are "
-                    "deterministic given the data, the learned levels also depend on the gate initialization.")
+               note="Standard deviations are across seeds. Fixed-share and learned-(eta, alpha) rules are "
+                    "deterministic given the data; neural gates also vary with initialization. Real-data "
+                    "seed variation therefore measures initialization sensitivity, not data uncertainty.")
     log("(b) ladder:\n" + tab.to_string(index=False))
 
 
@@ -254,7 +263,7 @@ def main():
     hps = load_hparams()
     seeds = (0,) if args.quick else config.SEEDS
     keys = config.ABLATION_KEYS
-    lams = config.GRID["lam"]
+    lams = (config.GRID_QUICK if args.quick else config.GRID)["lam"]
     main_path = config.OUT_MAIN / "tables" / "main_results_long.csv"
     if not main_path.exists():
         raise FileNotFoundError("run experiments/05_main.py first")
@@ -293,7 +302,7 @@ def main():
                              method_gate_kw={f"proposed@B={b}": dict(replay=b) for b in REPLAY_VALUES}))
             for lr in SWEEP_LR:  # (b) learning rate x weight decay
                 names = [f"proposed@lr={lr:g},wd={wd:g}" for wd in SWEEP_WD]
-                jobs.append(dict(common, ablation="lrwd", setting="", methods=["alg1"] + names,
+                jobs.append(dict(common, ablation="lrwd", setting=f"lr={lr:g}", methods=["alg1"] + names,
                                  method_hp={nm: dict(lr=lr, wd=wd) for nm, wd in zip(names, SWEEP_WD)}))
             names = [f"{m}@top{k_}" for k_ in TOPK_VALUES for m in ("alg1", "proposed")]
             jobs.append(dict(common, ablation="topk", setting="", methods=["alg1", "proposed"] + names,

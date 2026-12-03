@@ -10,6 +10,6 @@
 | syn_n3_Tinf | 3 | 0.00 ± 0.00 | 5.72 ± 2.60 | 0.03 ± 0.01 | 0.03 ± 0.01 | -9.71e-04 ± 0.002 | 0.16 ± 0.03 | best_expert |
 | drift_ar1 | 1 | 0.41 ± 0.24 | 1.52 ± 0.53 | -0.72 ± 0.21 | -0.72 ± 0.20 | -0.006 ± 0.007 | -0.09 ± 0.04 | proposed |
 | etth1 | 7 | 0.53 ± 0.00 | 0.79 ± 0.00 | -0.69 ± 0.00 | -1.03 ± 0.00 | -0.341 ± 0.004 | -0.87 ± 0.00 | proposed |
-| sunspots | 1 | 0.83 ± 0.00 | -0.39 ± 0.00 | 1.02 ± 0.00 | 0.96 ± 0.04 | -0.061 ± 0.043 | -0.61 ± 0.00 | rls |
+| sunspots | 1 | 0.83 ± 0.00 | -0.39 ± 0.00 | 1.02 ± 0.00 | 0.96 ± 0.04 | -0.061 ± 0.043 | -0.62 ± 0.00 | rls |
 
-switching_potential = 1 - (segment oracle / best fixed expert): how much a method that tracks the best expert per segment could gain. *_vs_best = cum. MSE relative to the best single expert (%). winner = lowest mean cum. MSE among the causal methods and the best expert in hindsight.
+switching_potential = 1 - (segment oracle / best fixed expert): how much a method that tracks the best expert per segment could gain. *_vs_best = cum. MSE relative to the best single expert (%). winner = lowest mean cum. MSE among proposed, Algorithm 1, FPE, RLS and the best expert in hindsight.

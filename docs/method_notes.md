@@ -98,7 +98,7 @@ $$z = \mathrm{center}(\log w) + g_\theta(u), \qquad \gamma = \mathrm{softmax}(z)
   $\mathrm{slog}(e) = \mathrm{center}(\log(e + 0.01\,\overline{e}))$ (log-ratios to the geometric mean; the small
   floor, itself scale-free, bounds the log when an error is ≈ 0).
 * Hidden width 32, $K = 5$, $L = 8$: 64 inputs, 2,344 parameters.
-* One `torch.optim.AdamW` step per time step on $\ell_m$ with $Y_m$ and $\log w$ as constants; lr ≤ $10^{-3}$
+* One `torch.optim.AdamW` step per time step on $\ell_m$ with $Y_m$ and $\log w$ explicitly detached; lr ≤ $10^{-3}$
   and weight decay ≈ 0.1 (tuned): decoupled weight decay shrinks $\theta$ toward 0, i.e. back toward
   Algorithm 1, whenever the gradient signal is weak. float64 throughout (so (a) holds to round-off).
 * Options (ablations): feature sets `last`, `window`, `window_ewma` (default), `window_ewma_x` (+ last 4 $X$
@@ -117,7 +117,9 @@ $$s = \log w - \eta e,\ \ p = \mathrm{softmax}(s),\ \ w' = (1-\alpha)p + \alpha/
 $$\frac{\partial s}{\partial(a,b)} = \frac{D}{w} - [\eta e,\ 0], \qquad \frac{\partial p}{\partial(a,b)} = (\mathrm{diag}(p) - pp^\top)\frac{\partial s}{\partial(a,b)},$$
 $$D' = (1-\alpha)\frac{\partial p}{\partial(a,b)} + \big[0,\ \alpha(1-\alpha)(1/L - p)\big].$$
 The gradient of $\ell_m$ is $(-2\,Y_m r_m)^\top D_m$ with $r_m = X_m - Y_m^\top w_m$; $(a, b)$ take one Adam step per
-time step, starting from the tuned $(\eta, \alpha)$. With a frozen learning rate the gradient is exact, which
+time step, starting from the tuned $\eta$ and $\alpha$ clipped to $[10^{-5}, 0.5]$ so that its logit is finite.
+With frozen parameters (`lr = 0`) the gradient is exact; while parameters change online, the carried
+sensitivity is an RTRL approximation. The fixed-parameter case is what
 `tests/test_online.py::test_learned_share_rtrl_gradient` checks against finite differences.
 
 ## 6. Baselines
@@ -139,6 +141,7 @@ and correct a shared bias; it is the only method without the simplex constraint.
 **Best single expert** (hindsight): $\arg\min_p \sum_m e_m(p)$ over the evaluation window.
 **References** (plotted, not baselines): uniform average; segment oracle (best fixed expert inside each true
 regime; 500-step blocks on real data; the two halves for the drifting AR(1)); per-step oracle $\min_i e_m(i)$.
+The two oracles are hindsight selectors over individual experts, not universal lower bounds on mixtures.
 
 ## 7. Metrics and protocol
 
@@ -152,8 +155,24 @@ regime; 500-step blocks on real data; the two halves for the drifting AR(1)); pe
 * Synthetic data: tuned on a separate stream (seed 1000); evaluated on seeds 0, 1, 2 over $m \in [T_0, 10^4)$.
   Real data: tuned on the first 20 %; the whole series is processed online once and the last 80 % is scored.
 * Metrics on the evaluation window: cumulative MSE $\frac1M\sum_m \ell_m$; decayed average
-  $\bar\ell_m = \beta\bar\ell_{m-1} + (1-\beta)\ell_m$, $\beta = 0.99$ (bias-corrected); regret to the best fixed
+  $\bar\ell_m = \beta\bar\ell_{m-1} + (1-\beta)\ell_m$, $\beta = 0.99$ (initialized at zero at the evaluation boundary, without bias correction); regret to the best fixed
   expert, to the segment oracle and to the per-step oracle (cumulative sums; negative = better than the reference).
 * Re-adaptation after a switch: steps until the gate's mean order $\sum_p \gamma_p p$ crosses the midpoint
   between the old and the new true order and stays there for 25 steps; plus the excess loss over the segment
   oracle in the 200 steps after the switch.
+
+## 8. Reproduction and interpretation notes
+
+* The real data are pinned full-file snapshots with SHA-256 hashes in `data/snapshots/manifest.json`.
+  Sunspots uses all 3334 months through 2026-10, including the last four provisional values.
+* Expert caches are identified by the standardized observations, numerical settings, NumPy version,
+  and expert implementation. Changing an input or the fitting code selects a new cache automatically.
+* Each ablation result is joined to exactly one Algorithm 1 reference from the same ablation,
+  dataset, seed and job setting. Reported standard deviations are over independent seeds only.
+* The pipeline stops on failed frozen-gate, stationary or causality checks; final validation also checks
+  metric finiteness, seed coverage and required reference plots. `outputs/run_manifest.json` records the run.
+* The coefficient estimates with a fixed forgetting factor fluctuate around the target; finite effective
+  sample size leaves estimation variance. Show the convergence and covariance plots rather than claiming
+  exact asymptotic recovery at fixed lambda.
+* The original fixed-basis theorem is not a proved guarantee for these refitted experts or for the learned
+  residual. The report must separately discuss the assumptions listed in the project description.

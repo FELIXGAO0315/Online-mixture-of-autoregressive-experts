@@ -1,6 +1,8 @@
 """Real-data loaders (ETTh1, SILSO monthly sunspots) and the download helper."""
 from __future__ import annotations
 
+import hashlib
+import json
 import urllib.request
 from pathlib import Path
 
@@ -23,8 +25,19 @@ def download(url: str, dest: Path, force: bool = False) -> Path:
 
 
 def ensure_real_data(force: bool = False) -> None:
-    download(config.ETTH1_URL, config.ETTH1_FILE, force)
-    download(config.SUNSPOT_URL, config.SUNSPOT_FILE, force)
+    """Verify the bundled full-length snapshots. Never silently replace them with live data.
+
+    A download is only a fallback for an absent snapshot, and must match its recorded hash.
+    """
+    manifest = json.loads((config.DATA_SNAPSHOTS / "manifest.json").read_text(encoding="utf-8"))
+    for item in manifest["files"]:
+        path = config.DATA_SNAPSHOTS / item["name"]
+        if force:
+            raise ValueError("Snapshots are pinned; update the snapshot and manifest explicitly, then rerun all experiments")
+        if not path.exists():
+            download(item["source_url"], path)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != item["sha256"]:
+            raise ValueError(f"Data snapshot hash mismatch: {path}. Restore the bundled snapshot before reproducing results.")
 
 
 def load_etth1(path: Path = config.ETTH1_FILE) -> tuple[np.ndarray, list[str]]:
@@ -37,15 +50,14 @@ def load_etth1(path: Path = config.ETTH1_FILE) -> tuple[np.ndarray, list[str]]:
 def load_sunspots(path: Path = config.SUNSPOT_FILE) -> tuple[np.ndarray, list[str]]:
     """SILSO monthly mean total sunspot number (semicolon separated, column 4 = value).
 
-    The file is updated every month and its last few values are provisional (column 7 = 0). For
-    reproducibility we keep definitive values only, up to ``config.SUNSPOT_LAST_MONTH``.
-    Missing values are marked -1; they are filled causally with the last observed value.
+    Use every month in the pinned snapshot, including provisional values (column 7 = 0).
+    Missing values are marked -1; forward-fill only. Leading missing months are dropped because
+    filling them from a later observation would look ahead.
     """
     df = pd.read_csv(path, sep=";", header=None)
-    year, month = config.SUNSPOT_LAST_MONTH
-    keep = (df.iloc[:, 6] == 1) & ((df.iloc[:, 0] < year) | ((df.iloc[:, 0] == year) & (df.iloc[:, 1] <= month)))
-    df = df[keep]
     x = df.iloc[:, 3].to_numpy(dtype=float)
     x[x < 0] = np.nan
-    x = pd.Series(x).ffill().bfill().to_numpy()
+    x = pd.Series(x).ffill().dropna().to_numpy()
+    if not len(x) or not np.isfinite(x).all():
+        raise ValueError("Sunspot snapshot has no usable finite observations")
     return np.ascontiguousarray(x[:, None]), ["sunspot_number"]

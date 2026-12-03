@@ -65,20 +65,22 @@ def run_neural_gate(stream: ExpertStream, start: int, end: int, *, backbone: tup
     except (RuntimeError, TypeError):
         opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=wd)
     train = train and lr > 0
-    Yt = torch.from_numpy(np.ascontiguousarray(Y))
+    Yt = torch.from_numpy(np.ascontiguousarray(Y)).detach()
     Xt = torch.from_numpy(np.ascontiguousarray(X))
     zeros = np.zeros(M)
     buf: deque = deque(maxlen=max(1, replay))
     for m in range(start, end):
         logw = fs.logw if fs is not None else None
         u = torch.from_numpy(feats.vector(logw, stream.logdet[m]))
-        c = torch.from_numpy(center(logw) if fs is not None else zeros)
+        c = torch.from_numpy(center(logw) if fs is not None else zeros).detach()
         g = net(u)
         gamma = gate_softmax(c + g, top_k)
         r = Xt[m] - gamma @ Yt[m]
         loss = r @ r
         res.loss[m] = loss.item()
         res.gamma[m] = gamma.detach().numpy()
+        if fs is not None:
+            fs.update(E[m])
         if train:
             if replay > 1:
                 buf.append((u, c, m))
@@ -93,7 +95,5 @@ def run_neural_gate(stream: ExpertStream, start: int, end: int, *, backbone: tup
             opt.zero_grad(set_to_none=True)
             batch_loss.backward()
             opt.step()
-        if fs is not None:
-            fs.update(E[m])
         feats.update(E[m], X[m])
     return res

@@ -43,7 +43,7 @@ GROUPS = {
 }
 TABLE_METHODS = ["proposed", "alg1", "fpe", "rls", "best_expert", "uniform", "segment_oracle", "step_oracle"]
 # drawing order: the proposed method last so that it is on top
-CURVE_METHODS = ["uniform", "rls", "fpe", "best_expert", "alg1", "proposed"]
+CURVE_METHODS = ["step_oracle", "segment_oracle", "uniform", "rls", "fpe", "best_expert", "alg1", "proposed"]
 DIFF_BETA = 0.999  # smoother decay for the "excess over best expert" panels only
 RECOVERY_METHODS = ["proposed", "alg1", "fpe"]
 
@@ -207,7 +207,7 @@ def fig_curves(group: str, keys: list) -> None:
             c, ls, lab = style(m)
             avg = decayed_average(run["loss"][m], s, e)[s:e]
             axes[0, j].plot(t, avg, color=c, ls=ls, lw=0.9, label=lab)
-            if m != "best_expert":
+            if m not in ("best_expert", "step_oracle", "segment_oracle"):
                 d = decayed_average(run["loss"][m], s, e, DIFF_BETA)[s:e] - best
                 diffs.append(d)
                 axes[1, j].plot(t, d, color=c, ls=ls, lw=0.9, label=lab)
@@ -229,7 +229,7 @@ def fig_curves(group: str, keys: list) -> None:
         run = load_run(run_path(key, 0))
         s, e = ds.eval_start, ds.eval_end
         t = np.arange(s, e)
-        for m in CURVE_METHODS + ["segment_oracle"]:
+        for m in [m for m in CURVE_METHODS if m != "step_oracle"]:
             if m == "best_expert":
                 continue
             c, ls, lab = style(m)
@@ -242,6 +242,24 @@ def fig_curves(group: str, keys: list) -> None:
     axes[0, -1].legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
     fig.tight_layout()
     savefig(fig, OUT / "figures" / f"regret_curves_{group}")
+
+    # Show the much lower per-step oracle separately so the causal methods remain legible.
+    fig, axes = plt.subplots(1, len(keys), figsize=(3.6 * len(keys) + 2, 3.4), squeeze=False)
+    for j, key in enumerate(keys):
+        ds = load_dataset(key, 0)
+        run = load_run(run_path(key, 0))
+        s, e = ds.eval_start, ds.eval_end
+        t = np.arange(s, e)
+        for m in CURVE_METHODS:
+            c, ls, lab = style(m)
+            axes[0, j].plot(t, np.cumsum(run["loss"][m][s:e] - run["loss"]["segment_oracle"][s:e]),
+                            color=c, ls=ls, lw=1, label=lab)
+        axes[0, j].set_title(ds.label, loc="left")
+        axes[0, j].set_xlabel("time step m")
+    axes[0, 0].set_ylabel("cumulative regret to segment oracle")
+    axes[0, -1].legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    fig.tight_layout()
+    savefig(fig, OUT / "figures" / f"regret_to_segment_{group}")
 
 
 def fig_switch_response() -> None:

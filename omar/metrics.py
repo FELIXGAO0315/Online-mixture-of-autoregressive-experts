@@ -2,11 +2,11 @@
 
 All metrics are accumulated over an evaluation window [start, end) only:
   * per-step loss         l_m = ||X_m - X_hat_m||^2
-  * decayed running avg   lbar_m = beta lbar_{m-1} + (1 - beta) l_m  (beta = 0.99, bias-corrected)
+  * decayed running avg   lbar_m = beta lbar_{m-1} + (1 - beta) l_m  (beta = 0.99, initialized at zero)
   * cumulative MSE        (1/M) sum_m l_m
   * regret to the best fixed expert   sum_m l_m - min_p sum_m e_m(p)
   * regret to the segment oracle      sum_m l_m - sum_segments min_p sum_{m in seg} e_m(p)
-  * regret to the per-step oracle     sum_m l_m - sum_m min_p e_m(p)     (unreachable; reference)
+  * regret to the per-step oracle     sum_m l_m - sum_m min_p e_m(p)     (hindsight expert selector)
 """
 from __future__ import annotations
 
@@ -17,11 +17,11 @@ METRICS = ("cum_mse", "regret_best", "regret_segment", "regret_step")
 
 
 def decayed_average(loss: np.ndarray, start: int, end: int, beta: float = 0.99) -> np.ndarray:
-    """Bias-corrected exponentially decayed running average of ``loss`` on [start, end) (NaN elsewhere)."""
+    """Project Sec. 1.5 recurrence, initialized at zero at the evaluation boundary (NaN elsewhere)."""
     out = np.full(loss.shape[0], np.nan)
     seg = loss[start:end]
     avg = lfilter([1.0 - beta], [1.0, -beta], seg)
-    out[start:end] = avg / (1.0 - beta ** np.arange(1, len(seg) + 1))
+    out[start:end] = avg
     return out
 
 

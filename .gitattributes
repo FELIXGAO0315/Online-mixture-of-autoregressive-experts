@@ -1,0 +1,5 @@
+# Reproduction manifests hash exact bytes. Preserve source, data and result files
+# across Windows/Linux checkouts instead of applying core.autocrlf conversion.
+*.py -text whitespace=cr-at-eol
+*.csv -text -whitespace
+*.json -text whitespace=cr-at-eol

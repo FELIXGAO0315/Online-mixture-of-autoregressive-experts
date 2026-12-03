@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
@@ -84,8 +85,19 @@ def run_method(name: str, stream: ExpertStream, start: int, end: int, hp: dict, 
 # --------------------------------------------------------------------------------------
 # expert streams (cached on disk: experts do not depend on the combiner)
 # --------------------------------------------------------------------------------------
-def _stream_cache_path(key: str, dseed: int, L: int, lam: float, eps: float) -> Path:
-    return config.CACHE / "experts" / f"{key}_d{dseed}_L{L}_lam{lam:g}_eps{eps:g}.npz"
+def stream_fingerprint(X: np.ndarray, L: int, lam: float, eps: float, tol: float) -> str:
+    """Invalidate cached fits whenever their observations, numerical settings or implementation change."""
+    x = np.ascontiguousarray(X, dtype=np.float64)
+    h = hashlib.sha256()
+    h.update(json.dumps([x.shape, L, lam, eps, tol, np.__version__]).encode())
+    h.update(x.tobytes())
+    for name in ("experts/ar_bank.py", "experts/levinson.py"):
+        h.update((Path(__file__).parent / name).read_bytes())
+    return h.hexdigest()
+
+
+def _stream_cache_path(key: str, dseed: int, L: int, lam: float, eps: float, fingerprint: str) -> Path:
+    return config.CACHE / "experts" / f"{key}_d{dseed}_L{L}_lam{lam:g}_eps{eps:g}_{fingerprint[:16]}.npz"
 
 
 def get_stream(key: str, seed: int, L: int = config.L_DEFAULT, lam: float = 0.99, extras: list | None = None,
@@ -96,17 +108,20 @@ def get_stream(key: str, seed: int, L: int = config.L_DEFAULT, lam: float = 0.99
     extras: list of ("snaive", lag) / ("ses", smoothing) non-AR experts appended after the AR ones.
     """
     ds = load_dataset(key, seed, L, eval_start=eval_start)
-    path = _stream_cache_path(key, data_seed(key, seed), L, lam, eps)
+    fingerprint = stream_fingerprint(ds.X, L, lam, eps, config.LD_TOL)
+    path = _stream_cache_path(key, data_seed(key, seed), L, lam, eps, fingerprint)
     if use_cache and path.exists():
         with np.load(path) as d:
-            arr = {k: d[k] for k in d.files}
+            if str(d["fingerprint"]) != fingerprint:
+                raise ValueError(f"Cache fingerprint mismatch: {path}")
+            arr = {k: d[k] for k in d.files if k != "fingerprint"}
     else:
         arr = run_expert_bank(ds.X, L, lam, eps, config.LD_TOL)
         arr = {k: arr[k] for k in ("Y", "logdet", "valid", "refl", "coef1")}
         if use_cache:
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_name(path.stem + f".tmp{os.getpid()}.npz")
-            np.savez(tmp, **arr)
+            np.savez(tmp, fingerprint=np.array(fingerprint), **arr)
             os.replace(tmp, path)
     Y = arr["Y"]
     names = [f"AR({p})" for p in range(1, L + 1)]
@@ -229,6 +244,8 @@ def default_jobs() -> int:
 def parallel_map(fn, jobs: list[dict], n_jobs: int | None = None, log=None) -> list:
     """Call ``fn(**job)`` for every job (in parallel processes when n_jobs > 1); results keep job order."""
     n_jobs = default_jobs() if n_jobs is None else n_jobs
+    if n_jobs < 1:
+        raise ValueError("--jobs must be a positive integer")
     t0 = time.time()
     if n_jobs <= 1 or len(jobs) <= 1:
         _worker_init()

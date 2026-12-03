@@ -19,5 +19,7 @@ for _stream in (sys.stdout, sys.stderr):  # "±" etc. on Windows consoles
         pass
 
 ROOT = Path(__file__).resolve().parents[1]
+if "--quick" in sys.argv:
+    os.environ.setdefault("OMAR_OUTPUTS", str(ROOT / "outputs_quick"))
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))

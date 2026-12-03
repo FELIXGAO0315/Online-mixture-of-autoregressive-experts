@@ -1,0 +1,18 @@
+{
+  "description": "Pinned copies of the source files already present in the project; complete files, no date or definitive-value filtering.",
+  "sunspots_months": "1749-01 through 2026-10 (3334 months; final 4 provisional)",
+  "files": [
+    {
+      "name": "ETTh1.csv",
+      "source_url": "https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh1.csv",
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+      "bytes": 2589657
+    },
+    {
+      "name": "SN_m_tot_V2.0.csv",
+      "source_url": "https://www.sidc.be/SILSO/DATA/SN_m_tot_V2.0.csv",
+      "sha256": "1cf8a1f6f28ff9ee479783d72fa323eb70a824056450ccf60d0152fa28abd72f",
+      "bytes": 126692
+    }
+  ]
+}

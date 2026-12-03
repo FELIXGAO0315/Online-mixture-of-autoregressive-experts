@@ -2,6 +2,8 @@
 outputs/cache/
 outputs/logs/
 outputs_quick/
+outputs_fresh/
+submission/
 __pycache__/
 *.pyc
 .pytest_cache/

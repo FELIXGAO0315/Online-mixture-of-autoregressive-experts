@@ -7,8 +7,8 @@ sensitivity D_m = dw_m / d(a, b) (shape M x 2) is propagated through each update
     ds/dtheta = D / w  - [eta e, 0],      dp/dtheta = (diag(p) - p p^T) ds/dtheta,
     D' = (1 - alpha) dp/dtheta + [0, alpha (1 - alpha) (1/M - p)].
 The gradient of the one-step loss ||X_m - sum_i w_i Y_m(i)||^2 is (-2 Y_m r_m)^T D_m and (a, b)
-take one Adam step per time step. This is exact for the current parameters under the usual
-RTRL "slowly varying parameters" approximation.
+take one Adam step per time step. The sensitivity is exact when parameters are held fixed;
+carrying it through online parameter changes uses the RTRL "slowly varying parameters" approximation.
 """
 from __future__ import annotations
 

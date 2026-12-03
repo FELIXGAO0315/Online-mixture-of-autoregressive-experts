@@ -10,6 +10,6 @@
 | syn_n3_Tinf | 1.8480 ± 0.2649 | 1.8480 ± 0.2649 | 1.8569 ± 0.2662 | 1.8480 ± 0.2649 | 1.8506 ± 0.2663 | 0.000 | 0.480 | -0.478 | 0.139 |
 | drift_ar1 | 0.5519 ± 0.0031 | 0.5475 ± 0.0026 | 0.5475 ± 0.0026 | 0.5475 ± 0.0027 | 0.5538 ± 0.0024 | -0.783 | 0.002 | -0.007 | 1.155 |
 | etth1 | 0.9992 ± 0.0000 | 0.9826 ± 0.0000 | 0.9826 ± 0.0000 | 0.9793 ± 4.235e-05 | 0.9800 ± 4.277e-04 | -1.659 | -0.007 | -0.335 | 0.080 |
-| sunspots | 0.1480 ± 0.0000 | 0.1480 ± 0.0000 | 0.1532 ± 0.0000 | 0.1479 ± 6.308e-05 | 0.1479 ± 6.966e-04 | 0.000 | 3.504 | -3.444 | -0.012 |
+| sunspots | 0.1479 ± 0.0000 | 0.1479 ± 0.0000 | 0.1531 ± 0.0000 | 0.1478 ± 6.301e-05 | 0.1478 ± 6.948e-04 | 0.000 | 3.498 | -3.440 | -0.024 |
 
-The std column shows the cost in variance across seeds: Hedge, Algorithm 1 and FPE are deterministic given the data, the learned levels also depend on the gate initialization.
+Standard deviations are across seeds. Fixed-share and learned-(eta, alpha) rules are deterministic given the data; neural gates also vary with initialization. Real-data seed variation therefore measures initialization sensitivity, not data uncertainty.

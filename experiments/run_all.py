@@ -18,6 +18,7 @@ if "--quick" in sys.argv:  # must happen before omar.config is imported (here an
     os.environ.setdefault("OMAR_OUTPUTS", str(Path(__file__).resolve().parents[1] / "outputs_quick"))
 
 from omar import config  # noqa: E402
+from omar.reproducibility import validate_outputs, write_manifest  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 STEPS = [
@@ -46,6 +47,13 @@ SUMMARY_TABLES = [
     ("Learning ladder", config.OUT_ABLATION / "tables" / "b_learning_ladder.md"),
     ("Characterization", config.OUT_ABLATION / "tables" / "d_characterization.md"),
     ("Heterogeneous experts", config.OUT_ABLATION / "tables" / "c_heterogeneous_experts.md"),
+    ("Number of experts", config.OUT_ABLATION / "tables" / "a_num_experts_L_cum_mse.md"),
+    ("Forgetting factor", config.OUT_ABLATION / "tables" / "a_forgetting_lambda_cum_mse.md"),
+    ("Error window", config.OUT_ABLATION / "tables" / "a_K.md"),
+    ("Gate features", config.OUT_ABLATION / "tables" / "a_features.md"),
+    ("Replay buffer", config.OUT_ABLATION / "tables" / "a_replay.md"),
+    ("Learning rate and weight decay", config.OUT_ABLATION / "tables" / "b_lr_wd_sweep.md"),
+    ("Sparse gating", config.OUT_ABLATION / "tables" / "b_topk_gating.md"),
 ]
 
 
@@ -54,9 +62,10 @@ def write_summary() -> None:
              "Every table below is also available as CSV next to its Markdown file; all figures are in "
              "`outputs/*/figures/` (PNG + PDF).\n"]
     for title, path in SUMMARY_TABLES:
-        if path.exists():
-            rel = Path(os.path.relpath(path, config.ROOT)).as_posix()
-            parts.append(f"## {title}\n\nSource: `{rel}`\n\n{path.read_text(encoding='utf-8')}\n")
+        if not path.exists():
+            raise FileNotFoundError(f"Missing required summary table: {path}")
+        rel = Path(os.path.relpath(path, config.ROOT)).as_posix()
+        parts.append(f"## {title}\n\nSource: `{rel}`\n\n{path.read_text(encoding='utf-8')}\n")
     (config.OUTPUTS / "SUMMARY.md").write_text("\n".join(parts), encoding="utf-8")
 
 
@@ -67,6 +76,10 @@ def main():
     ap.add_argument("--from", dest="start", default="01", help="first step to run (01..06)")
     ap.add_argument("--skip-tests", action="store_true", help="do not run the unit tests first")
     args = ap.parse_args()
+    if args.start not in {sid for sid, *_ in STEPS}:
+        ap.error("--from must be one of 01, 02, 03, 04, 05, 06")
+    if args.jobs is not None and args.jobs < 1:
+        ap.error("--jobs must be positive")
     t0 = time.time()
     if not args.skip_tests and args.start == "01":
         print("=== unit tests ===", flush=True)
@@ -82,6 +95,9 @@ def main():
         print(f"\n=== step {sid}: {script} ({time.time() - t0:.0f}s elapsed) ===", flush=True)
         subprocess.run(cmd, check=True, cwd=config.ROOT)
     write_summary()
+    validation = validate_outputs(args.quick)
+    write_manifest(validation, time.time() - t0)
+    print(f"validated: {validation}", flush=True)
     print(f"\nall done in {time.time() - t0:.0f}s -> {config.OUTPUTS} (see outputs/SUMMARY.md)")
 
 
